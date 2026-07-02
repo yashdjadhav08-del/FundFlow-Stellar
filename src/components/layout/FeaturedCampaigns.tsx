@@ -1,4 +1,5 @@
 import CampaignCard from "./campaign/CampaignCard";
+import { campaigns } from "../../data/campaigns";
 
 function FeaturedCampaigns() {
   return (
@@ -9,9 +10,12 @@ function FeaturedCampaigns() {
         </h2>
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          <CampaignCard />
-          <CampaignCard />
-          <CampaignCard />
+          {campaigns.map((campaign) => (
+            <CampaignCard
+              key={campaign.id}
+              campaign={campaign}
+            />
+          ))}
         </div>
       </div>
     </section>

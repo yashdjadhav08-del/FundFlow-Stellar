@@ -1,6 +1,11 @@
 import { Search } from "lucide-react";
 
-function SearchBar() {
+type SearchBarProps = {
+  value: string;
+  onChange: (value: string) => void;
+};
+
+function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <div className="relative w-full max-w-xl">
       <Search
@@ -10,8 +15,10 @@ function SearchBar() {
 
       <input
         type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         placeholder="Search campaigns..."
-        className="w-full rounded-xl border border-slate-700 bg-slate-900 py-4 pl-12 pr-4 text-white outline-none focus:border-purple-500"
+        className="w-full rounded-xl border border-slate-700 bg-slate-900 py-4 pl-12 pr-4 text-white outline-none focus:border-purple-500 transition duration-300"
       />
     </div>
   );

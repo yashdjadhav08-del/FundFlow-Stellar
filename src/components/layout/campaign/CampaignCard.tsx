@@ -1,42 +1,56 @@
-function CampaignCard() {
+export type Campaign = {
+  id?: number;
+  title: string;
+  category: string;
+  goal: number;
+  raised: number;
+  daysLeft: number;
+  image: string;
+};
+
+type Props = {
+  campaign: Campaign;
+};
+
+function CampaignCard({ campaign }: Props) {
+  const progress = (campaign.raised / campaign.goal) * 100;
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 transition hover:border-purple-500 hover:shadow-xl">
+    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 transition hover:-translate-y-2 hover:border-purple-500">
       <img
-        src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f"
-        alt="Campaign"
+        src={campaign.image}
+        alt={campaign.title}
         className="h-56 w-full object-cover"
       />
 
-      <div className="p-5">
-        <h2 className="text-xl font-bold text-white">
-          Help Students Learn
+      <div className="p-6">
+        <span className="rounded-full bg-purple-600/20 px-3 py-1 text-sm text-purple-300">
+          {campaign.category}
+        </span>
+
+        <h2 className="mt-4 text-2xl font-bold text-white">
+          {campaign.title}
         </h2>
 
-        <p className="mt-2 text-sm text-slate-400">
-          Raising funds to provide laptops and educational resources to
-          underprivileged students.
-        </p>
-
-        <div className="mt-5">
-          <div className="mb-2 flex justify-between text-sm">
-            <span>650 XLM</span>
-            <span>1000 XLM</span>
-          </div>
-
-          <div className="h-2 rounded-full bg-slate-700">
-            <div className="h-2 w-[65%] rounded-full bg-purple-500"></div>
-          </div>
+        <div className="mt-5 h-3 rounded-full bg-slate-800">
+          <div
+            className="h-3 rounded-full bg-purple-600"
+            style={{ width: `${progress}%` }}
+          />
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <span className="text-sm text-slate-400">
-            12 Days Left
-          </span>
-
-          <button className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold hover:bg-purple-700">
-            Donate
-          </button>
+        <div className="mt-4 flex justify-between text-slate-400">
+          <span>{campaign.raised} XLM</span>
+          <span>{campaign.goal} XLM</span>
         </div>
+
+        <div className="mt-2 text-sm text-slate-500">
+          {campaign.daysLeft} Days Left
+        </div>
+
+        <button className="mt-6 w-full rounded-xl bg-purple-600 py-3 font-semibold text-white hover:bg-purple-700">
+          Donate Now
+        </button>
       </div>
     </div>
   );
