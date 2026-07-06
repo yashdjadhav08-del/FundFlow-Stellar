@@ -1,8 +1,13 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import Navbar from "../components/layout/Navbar";
-import { Sparkles, Calendar, Target, Image as ImageIcon, Tag, FileText } from "lucide-react";
+import { Sparkles, Calendar, Target, Image as ImageIcon, Tag, FileText, Wallet, Loader2 } from "lucide-react";
+import { useWallet } from "../context/walletContext";
+import { createCampaign } from "../lib/stellar";
 
 function CreateCampaign() {
+  const { isConnected, walletAddress, connect, refreshBalance } = useWallet();
+
   const [formData, setFormData] = useState({
     title: "",
     category: "Environment",
@@ -11,15 +16,37 @@ function CreateCampaign() {
     description: "",
     imageUrl: "",
   });
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    
+    if (!isConnected || !walletAddress) {
+      setErrorMsg("Please connect your Freighter wallet first.");
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setErrorMsg("");
+    setIsSuccess(false);
+
+    try {
+      await createCampaign(
+        walletAddress,
+        formData.title,
+        formData.description,
+        formData.category,
+        formData.imageUrl,
+        formData.goal,
+        formData.duration
+      );
+
       setIsSuccess(true);
+      await refreshBalance();
+      
       setFormData({
         title: "",
         category: "Environment",
@@ -28,7 +55,12 @@ function CreateCampaign() {
         description: "",
         imageUrl: "",
       });
-    }, 1500);
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err.message || "Failed to submit transaction to Stellar Testnet.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -74,6 +106,13 @@ function CreateCampaign() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900/50 p-8 backdrop-blur-md">
+            
+            {errorMsg && (
+              <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+                {errorMsg}
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-2 flex items-center gap-2">
                 <Sparkles size={16} className="text-purple-400" /> Campaign Title
@@ -81,10 +120,11 @@ function CreateCampaign() {
               <input
                 type="text"
                 required
+                disabled={isSubmitting}
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Reforesting the Amazon Rainforest"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 disabled:opacity-50"
               />
             </div>
 
@@ -95,8 +135,9 @@ function CreateCampaign() {
                 </label>
                 <select
                   value={formData.category}
+                  disabled={isSubmitting}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 disabled:opacity-50"
                 >
                   <option value="Environment">Environment</option>
                   <option value="Education">Education</option>
@@ -113,11 +154,13 @@ function CreateCampaign() {
                 <input
                   type="number"
                   required
-                  min="1"
+                  min="0.0000001"
+                  step="0.0000001"
+                  disabled={isSubmitting}
                   value={formData.goal}
                   onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                   placeholder="e.g. 5000"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 disabled:opacity-50"
                 />
               </div>
             </div>
@@ -132,9 +175,10 @@ function CreateCampaign() {
                   required
                   min="1"
                   max="120"
+                  disabled={isSubmitting}
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 disabled:opacity-50"
                 />
               </div>
 
@@ -145,10 +189,11 @@ function CreateCampaign() {
                 <input
                   type="url"
                   required
+                  disabled={isSubmitting}
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 disabled:opacity-50"
                 />
               </div>
             </div>
@@ -160,20 +205,39 @@ function CreateCampaign() {
               <textarea
                 required
                 rows={4}
+                disabled={isSubmitting}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Describe your campaign objectives, milestones, and how the funds will be used..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 resize-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 text-white outline-none focus:border-purple-500 transition duration-300 resize-none disabled:opacity-50"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-xl bg-purple-600 py-4 font-bold text-white transition hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:opacity-50"
-            >
-              {isSubmitting ? "Submitting to Stellar..." : "Launch Campaign"}
-            </button>
+            {!isConnected ? (
+              <button
+                type="button"
+                onClick={connect}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-purple-600 py-4 font-bold text-white transition hover:bg-purple-700"
+              >
+                <Wallet size={18} />
+                Connect Wallet to Launch Campaign
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-purple-600 py-4 font-bold text-white transition hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Submitting to Stellar Testnet...
+                  </>
+                ) : (
+                  "Launch Campaign"
+                )}
+              </button>
+            )}
           </form>
         )}
       </main>

@@ -3,9 +3,10 @@ import type { Campaign } from "../layout/campaign/CampaignCard";
 
 type CampaignGridProps = {
   campaigns: Campaign[];
+  onSuccess?: () => void;
 };
 
-function CampaignGrid({ campaigns }: CampaignGridProps) {
+function CampaignGrid({ campaigns, onSuccess }: CampaignGridProps) {
   if (campaigns.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -35,7 +36,11 @@ function CampaignGrid({ campaigns }: CampaignGridProps) {
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 w-full animate-fade-in">
       {campaigns.map((campaign, index) => (
-        <CampaignCard key={campaign.id || index} campaign={campaign} />
+        <CampaignCard 
+          key={campaign.id || index} 
+          campaign={campaign} 
+          onSuccess={onSuccess}
+        />
       ))}
     </div>
   );

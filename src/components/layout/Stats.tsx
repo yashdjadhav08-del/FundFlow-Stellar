@@ -1,22 +1,46 @@
+import { useState, useEffect } from "react";
+import { getAllCampaigns } from "../../lib/stellar";
+
 function Stats() {
-const stats = [
-  {
-    title: "Total Raised",
-    value: "--",
-  },
-  {
-    title: "Campaigns",
-    value: "--",
-  },
-  {
-    title: "Donors",
-    value: "--",
-  },
-  {
-    title: "Countries",
-    value: "--",
-  },
-];
+  const [totalRaised, setTotalRaised] = useState(0);
+  const [campaignsCount, setCampaignsCount] = useState(0);
+  const [creatorsCount, setCreatorsCount] = useState(0);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const all = await getAllCampaigns();
+        const total = all.reduce((sum, c) => sum + c.raised, 0);
+        const uniqueCreators = new Set(all.map(c => c.creator.toLowerCase())).size;
+        
+        setTotalRaised(total);
+        setCampaignsCount(all.length);
+        setCreatorsCount(uniqueCreators);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  const stats = [
+    {
+      title: "Total Raised",
+      value: `${totalRaised.toLocaleString()} XLM`,
+    },
+    {
+      title: "Active Campaigns",
+      value: campaignsCount.toString(),
+    },
+    {
+      title: "Unique Creators",
+      value: creatorsCount.toString(),
+    },
+    {
+      title: "Supported Assets",
+      value: "XLM Only",
+    },
+  ];
 
   return (
     <section className="bg-slate-950 py-20">

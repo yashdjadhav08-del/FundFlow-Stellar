@@ -29,7 +29,7 @@ function HowItWorks() {
   return (
     <section className="bg-black py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <h2 className="mb-4 text-center text-5xl font-bold">
+        <h2 className="mb-4 text-center text-5xl font-bold text-white">
           How FundFlow Works
         </h2>
 
