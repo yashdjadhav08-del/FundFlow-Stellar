@@ -334,3 +334,10 @@ export async function getDonationAmount(
     return 0;
   }
 }
+
+/**
+ * Get all campaigns from the contract (alias of getAllCampaigns).
+ */
+export async function getCampaigns(): Promise<CampaignData[]> {
+  return getAllCampaigns();
+}

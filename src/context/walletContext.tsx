@@ -6,6 +6,7 @@ import { getWalletBalance } from "../lib/stellar";
 type WalletContextType = {
   walletAddress: string | null;
   walletBalance: string;
+  balance: string;
   isConnected: boolean;
   connect: () => Promise<void>;
   disconnect: () => void;
@@ -51,6 +52,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       value={{
         walletAddress,
         walletBalance,
+        balance: walletBalance,
         isConnected: walletAddress !== null,
         connect,
         disconnect,
